@@ -142,6 +142,11 @@
           "description": "Database administrator password, generated at deploy.",
           "isOptional": false
         },
+        "MALLOC_ARENA_MAX": {
+          "defaultValue": "2",
+          "description": "Fewer allocator arenas keep MySQL's memory low.",
+          "isOptional": false
+        },
         "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
           "defaultValue": "60",
           "description": "Lets MySQL shut down cleanly on a redeploy.",
