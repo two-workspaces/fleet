@@ -1,0 +1,7 @@
+{
+  "name": "Fleet",
+  "short_name": "Fleet Server",
+  "description": "Open device management: query and secure laptops and servers with osquery",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/fleetdm/fleet/fleet-v5.0.0/website/assets/images/press-kit/fleet-logo-mark.svg"
+}

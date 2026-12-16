@@ -1,0 +1,189 @@
+{
+  "buckets": {},
+  "services": {
+    "d74bcde4-316b-44be-a249-e35ab5fa5779": {
+      "icon": "https://raw.githubusercontent.com/fleetdm/fleet/fleet-v5.0.0/website/assets/images/press-kit/fleet-logo-mark.svg",
+      "name": "Fleet",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/fleet",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "healthcheckPath": "/healthz",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/data"
+      },
+      "volumeMounts": {
+        "baae9a95-97ed-40e0-bda7-e85782110fa2": {
+          "mountPath": "/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Web port. Keep this in sync with the public domain.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "Allow time for MySQL and the first migrations.",
+          "isOptional": false
+        },
+        "SERVER_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Initial Fleet web address that agents enroll through. HTTPS, no trailing slash.",
+          "isOptional": false
+        },
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email the first admin signs in with. Set before the first deployment.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(20, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}-${{secret(4, \"0123456789\")}}",
+          "description": "Initial admin password. Change it in Fleet after the first sign-in.",
+          "isOptional": false
+        },
+        "ORG_NAME": {
+          "defaultValue": "My organization",
+          "description": "Initial organization name shown in Fleet. Change it later in Settings.",
+          "isOptional": false
+        },
+        "FLEET_SERVER_PRIVATE_KEY": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts stored secrets. Never change it after the first deployment.",
+          "isOptional": false
+        },
+        "FLEET_MYSQL_ADDRESS": {
+          "defaultValue": "${{MySQL.RAILWAY_PRIVATE_DOMAIN}}:3306",
+          "description": "Private MySQL host and port.",
+          "isOptional": false
+        },
+        "FLEET_MYSQL_DATABASE": {
+          "defaultValue": "${{MySQL.MYSQL_DATABASE}}",
+          "description": "MySQL database.",
+          "isOptional": false
+        },
+        "FLEET_MYSQL_USERNAME": {
+          "defaultValue": "${{MySQL.MYSQL_USER}}",
+          "description": "MySQL user.",
+          "isOptional": false
+        },
+        "FLEET_MYSQL_PASSWORD": {
+          "defaultValue": "${{MySQL.MYSQL_PASSWORD}}",
+          "description": "MySQL password.",
+          "isOptional": false
+        },
+        "FLEET_REDIS_ADDRESS": {
+          "defaultValue": "${{Redis.RAILWAY_PRIVATE_DOMAIN}}:6379",
+          "description": "Private Redis host and port.",
+          "isOptional": false
+        },
+        "FLEET_REDIS_PASSWORD": {
+          "defaultValue": "${{Redis.REDIS_PASSWORD}}",
+          "description": "Redis password.",
+          "isOptional": false
+        }
+      }
+    },
+    "6b1db6bf-589b-4b88-811a-402d1df39534": {
+      "icon": "https://devicons.railway.com/i/mysql.svg",
+      "name": "MySQL",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; bp=$((m / 1048576 / 8)); [ $bp -gt 256 ] && bp=256; [ $bp -lt 64 ] && bp=64; exec docker-entrypoint.sh mysqld --datadir=/var/lib/mysql/data --skip-log-bin --performance-schema=OFF --mysqlx=OFF --skip-name-resolve --innodb-buffer-pool-size=${bp}M --innodb-log-buffer-size=16M --max-connections=100 --table-open-cache=400 --table-definition-cache=600'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/var/lib/mysql"
+      },
+      "source": {
+        "image": "mysql:8.4.13"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "6a234039-4e03-4bee-9510-d397fe0e11ff": {
+          "mountPath": "/var/lib/mysql"
+        }
+      },
+      "variables": {
+        "MYSQL_DATABASE": {
+          "defaultValue": "fleet",
+          "description": "Database created on the first boot.",
+          "isOptional": false
+        },
+        "MYSQL_USER": {
+          "defaultValue": "fleet",
+          "description": "Application database user.",
+          "isOptional": false
+        },
+        "MYSQL_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Application database password, generated at deploy.",
+          "isOptional": false
+        },
+        "MYSQL_ROOT_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Database administrator password, generated at deploy.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Lets MySQL shut down cleanly on a redeploy.",
+          "isOptional": false
+        }
+      }
+    },
+    "abe9935d-670f-409c-a19b-12f5601461c5": {
+      "icon": "https://devicons.railway.com/i/redis.svg",
+      "name": "Redis",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'rm -rf /data/lost+found && exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --dir /data --save 900 1 --save 300 10 --appendonly no --stop-writes-on-bgsave-error no'",
+        "healthcheckPath": null,
+        "requiredMountPath": "/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "redis:8.12.2-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "18770fe5-0975-497a-a3f2-fdbc3a90c89a": {
+          "mountPath": "/data"
+        }
+      },
+      "variables": {
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password, generated at deploy.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Lets Redis write its snapshot before a redeploy stops it.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}
