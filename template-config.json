@@ -103,7 +103,7 @@
       "name": "MySQL",
       "build": {},
       "deploy": {
-        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; bp=$((m / 1048576 / 8)); [ $bp -gt 256 ] && bp=256; [ $bp -lt 64 ] && bp=64; exec docker-entrypoint.sh mysqld --datadir=/var/lib/mysql/data --skip-log-bin --performance-schema=OFF --mysqlx=OFF --skip-name-resolve --innodb-buffer-pool-size=${bp}M --innodb-log-buffer-size=16M --max-connections=100 --table-open-cache=400 --table-definition-cache=600'",
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; bp=$((m / 1048576 / 8)); [ $bp -gt 256 ] && bp=256; [ $bp -lt 64 ] && bp=64; exec docker-entrypoint.sh mysqld --datadir=/var/lib/mysql/data --skip-log-bin --performance-schema=OFF --mysqlx=OFF --skip-name-resolve --innodb-buffer-pool-size=${bp}M --innodb-log-buffer-size=16M --max-connections=60 --temptable-max-ram=64M --table-open-cache=400 --table-definition-cache=600'",
         "healthcheckPath": null,
         "restartPolicyType": "ON_FAILURE",
         "restartPolicyMaxRetries": 10,
