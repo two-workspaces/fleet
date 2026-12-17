@@ -4,5 +4,6 @@
   "description": "Open device management: query and secure laptops and servers with osquery",
   "category": "Other",
   "image": "https://raw.githubusercontent.com/fleetdm/fleet/fleet-v5.0.0/website/assets/images/press-kit/fleet-logo-mark.svg",
-  "id": "69f5f677-b23c-41f4-80ba-be0a28af2b99"
+  "id": "69f5f677-b23c-41f4-80ba-be0a28af2b99",
+  "published": true
 }
